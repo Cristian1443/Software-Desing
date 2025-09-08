@@ -1,0 +1,76 @@
+# ===============================================================
+# backend-tests-clientes.http — VS Code REST Client (Node/Express)
+# Estructura de clientes: { razonSocial, direccion, ubicacion:{type:'Point', coordinates:[lng,lat]}, sedes:[] }
+# ===============================================================
+@baseUrl = http://localhost:4000
+# Genera un App JWT con tu JWT_SECRET y pégalo aquí (si las rutas están protegidas):
+# node -e "console.log(require('jsonwebtoken').sign({email:'demo@acme.com'}, '<TU_JWT_SECRET>', {subject:'alumno-1', expiresIn:'1h'}))"
+@appJwt = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImRlbW9AYWNtZS5jb20iLCJpYXQiOjE3NTY3MjM0NDQsImV4cCI6MTc1NjcyNzA0NCwic3ViIjoiYWx1bW5vLTEifQ.lDaS4ADYgePxZq_3bkFuh96ZiP7BikG9l8yeuOgYQt0
+
+### HEALTH
+GET {{baseUrl}}/api/health
+
+### LISTAR CLIENTES (público si dejaste GET abierto; si no, añade Authorization)
+GET {{baseUrl}}/api/clients
+
+### CREAR CLIENTE (protegido)
+# @name crearCliente
+POST {{baseUrl}}/api/clients
+Authorization: Bearer {{appJwt}}
+Content-Type: application/json
+
+{
+  "razonSocial": "Bibliotecas {{$timestamp}}",
+  "direccion": "Calle 56 34",
+  "lat": 4.656732512199653,
+  "lng": -74.08836107962442,
+  "sedes": []
+}
+
+### ACTUALIZAR CLIENTE (protegido)
+PUT {{baseUrl}}/api/clients/{{crearCliente.response.body.$._id}}
+Authorization: Bearer {{appJwt}}
+Content-Type: application/json
+
+{
+  "direccion": "Avenida 19 # 120-55",
+  "lat": 4.7110,
+  "lng": -74.0721
+}
+
+### ELIMINAR CLIENTE (protegido)
+DELETE {{baseUrl}}/api/clients/{{crearCliente.response.body.$._id}}
+Authorization: Bearer {{appJwt}}
+
+### LISTAR SEDES (protegido; devuelve clientId poblado con razonSocial)
+GET {{baseUrl}}/api/sedes
+Authorization: Bearer {{appJwt}}
+
+### CREAR SEDE (protegido)
+# @name crearSede
+POST {{baseUrl}}/api/sedes
+Authorization: Bearer {{appJwt}}
+Content-Type: application/json
+
+{
+  "clientId": "{{crearCliente.response.body.$._id}}",
+  "name": "Sede Central {{$timestamp}}",
+  "address": "Calle 10 #20-30",
+  "lat": 4.65,
+  "lng": -74.1
+}
+
+### ACTUALIZAR SEDE (protegido)
+PUT {{baseUrl}}/api/sedes/{{crearSede.response.body.$._id}}
+Authorization: Bearer {{appJwt}}
+Content-Type: application/json
+
+{
+  "address": "Carrera 7 #32-16",
+  "lat": 4.66,
+  "lng": -74.11
+}
+
+### ELIMINAR SEDE (protegido)
+DELETE {{baseUrl}}/api/sedes/{{crearSede.response.body.$._id}}
+Authorization: Bearer {{appJwt}}
